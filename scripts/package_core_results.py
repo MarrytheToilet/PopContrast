@@ -46,16 +46,12 @@ def main():
     for path in compact.rglob("*"):
         if path.is_file():
             files[str(path.relative_to(ROOT))] = path
-    for name in ["PopContrast_WWW2027_source.zip", "PopContrast_WWW2027.pdf"]:
-        path = ROOT / "reports/www2027" / name
-        if path.exists():
-            files["manuscript/" + name] = path
     readme = '''# PopContrast: local analysis archive
 
 This archive contains the retained original results, 33 primary benchmark settings
 over 8 datasets, the matched baselines and diagnostic controls, and compact
-per-user predictions. It also includes the current manuscript source and PDF when
-available. No GPU, server connection, model weights, training corpus, item
+per-user predictions. Manuscript files are distributed separately.
+No GPU, server connection, model weights, training corpus, item
 embeddings, full-catalog score matrices, or candidate caches are required.
 
 ## Rebuild and check on a local CPU
@@ -72,8 +68,7 @@ python -m experiments.figures.publication
 
 Figures are written to `results/figures/`;
 tables are written to `results/tables/`. The original pink/blue style,
-framework illustration, and aggregate inputs are included. The manuscript ZIP
-under `manuscript/` has its own build instructions and needs a LaTeX installation.
+framework illustration, and aggregate inputs are included.
 
 ## Result layout
 

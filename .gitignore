@@ -88,6 +88,5 @@ htmlcov/
 # artwork and README previews are kept under assets/.
 
 # Local literature verification and manuscript-planning helpers
-/scripts/audit_publication_sources.py
 /experiments/benchmark/assess_evidence.py
 /experiments/benchmark/organize_evidence.py

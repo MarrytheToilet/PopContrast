@@ -1,4 +1,4 @@
-# Paper figures and tables
+# Benchmark figures and tables
 
 All plots are rebuilt from local experimental records and aggregate arrays. Restore `results/` and `assets/plot_data/` from the separately retained analysis archive first; both directories are ignored and absent from a Git clone. The analysis environment needs no GPU, model checkpoint, or private manuscript:
 
@@ -19,7 +19,7 @@ python -m experiments.figures.publication
 
 ## Figure map
 
-| Paper figure | Output stem | Evidence |
+| Plot | Output stem | Evidence |
 |---|---|---|
 | 1 | `marginal_single_column` | Popularity and cross-history scores on Beauty, Sports, and Toys |
 | 2 | `popcontrast_overview` | Schematic offline-reference / online-correction workflow |
@@ -32,9 +32,9 @@ python -m experiments.figures.publication
 | 9 | `diversification_single_column` | Coverage and exposure entropy trajectories |
 | 10 | `matched_tradeoffs_compact` | Matched beam comparisons across the recorded strength grids |
 
-Each stem has PNG and PDF outputs. Figure 2 copies the supplied artwork in `assets/diagrams/` byte for byte; rebuilding does not invoke image generation. The README teaser `assets/pr.png` is a separate schematic illustration, with its prompts in `assets/pr.prompt.txt`.
+Each stem has PNG and PDF outputs. Plot 2 copies the supplied artwork in `assets/diagrams/` byte for byte; rebuilding does not invoke image generation.
 
-The six original diagnostic renderers are shared with `experiments/make_figures.py`. Their local aggregate NPZ inputs are under `assets/plot_data/`. Model/seed plots and matched-baseline trajectories use local `results/benchmark/` records. Plotting preserves every recorded sweep point in parameter order and does not select a test-derived frontier or smooth results. Only two curated README previews are versioned under `assets/readme/`; the generated figure directory is ignored.
+The six original diagnostic renderers are shared with `experiments/make_figures.py`. Their local aggregate NPZ inputs are under `assets/plot_data/`. Model/seed plots and matched-baseline trajectories use local `results/benchmark/` records. Plotting preserves every recorded sweep point in parameter order and does not select a test-derived frontier or smooth results. The [README previews](../../assets/readme/README.md) include the four manuscript panels and two older benchmark plots. The generated figure directory is ignored.
 
 ## Tables and provenance
 
@@ -46,4 +46,4 @@ The generated `results/asset_sources.json` and `results/figure_sources.json` rec
 
 Set `POPCONTRAST_PUBLICATION_DIR` to an existing manuscript directory to direct publication outputs there. This is optional; the public repository's default build does not depend on a manuscript checkout.
 
-For an independent preview of Figure 10, run `python -m experiments.figures.tradeoff_matrix`. It writes a preview and `source_values.json` under the ignored `reports/figure10/` directory. The selected markers follow the stored validation rule; its budget is not a guarantee of test loss.
+For an independent preview of plot 10, run `python -m experiments.figures.tradeoff_matrix`. It writes a preview and `source_values.json` under the ignored `reports/figure10/` directory. The selected markers follow the stored validation rule; its budget is not a guarantee of test loss.

@@ -1,151 +1,164 @@
-# To Each Their Own: Item-Specific Score References for Long-Tail Discovery in Generative Recommendation
+<h1 align="center">PopContrast</h1>
 
-This repository contains **PopContrast (Popularity Contrast)**, its training and evaluation code, experiment configurations, and figure builders. Experimental outputs and plotting arrays are retained separately from the source repository.
+<p align="center">
+  <strong>Retrieved but Overlooked: Recovering Long-Tail Items in Generative Recommendation</strong>
+</p>
 
-[Anonymous code](https://anonymous.4open.science/r/PopContrast/)
+<p align="center">
+  <a href="#quick-reproduction"><b>Quick reproduction</b></a> &nbsp;·&nbsp;
+  <a href="#how-it-works">Method</a> &nbsp;·&nbsp;
+  <a href="#results">Results</a> &nbsp;·&nbsp;
+  <a href="#full-reproduction"><b>Full reproduction</b></a> &nbsp;·&nbsp;
+  <a href="reproduction/README.md">Experiment guide</a> &nbsp;·&nbsp;
+  <a href="https://anonymous.4open.science/r/PopContrast/">Anonymous code</a>
+</p>
 
-Generative recommenders can retrieve relevant long-tail candidates without placing them in the final recommendation list. The name combines *Popularity* and *Contrast*: PopContrast compares each complete candidate score with its own cross-history reference, which captures model preferences associated with popularity. It improves final ranking without retraining the recommender or adding an auxiliary model. Experiments examine recovery within fixed candidates, additional gains after item-supported decoding (ISD), and the accuracy, exposure, and estimation costs of different references.
+<p align="center">
+  <a href="#quick-reproduction"><img alt="Replay with Python 3.10 or newer" src="https://img.shields.io/badge/Python-3.10%2B-387BB6?style=flat-square"></a>
+  <a href="reproduction/data"><img alt="CPU replay with zero dependencies" src="https://img.shields.io/badge/CPU_replay-standard_library-407E81?style=flat-square"></a>
+  <a href="#results"><img alt="10 fixed-candidate settings" src="https://img.shields.io/badge/Fixed_candidates-10_settings-C94B7B?style=flat-square"></a>
+  <a href="#what-changes-when-search-finds-more-items"><img alt="974 retrieved tail targets" src="https://img.shields.io/badge/ISD-974_targets-785D9C?style=flat-square"></a>
+</p>
 
-<p align="center"><img src="assets/pr.png" width="100%" alt="PopContrast teaser: a relevant tail item already in the candidate pool enters the final list after item-reference correction"/></p>
+A generative recommender can retrieve a user's next purchase, rank it **12th** and show only the **top ten**. Popularity Contrast (PopContrast) compares each candidate's current score with the score the same model typically gives it across user histories. It reorders the existing candidates with one stored value per item and no retraining.
 
-The ranking illustration is schematic. The evidence box reports Top-10 results on Qwen2.5-3B–Beauty.
+<p align="center">
+  <a href="assets/readme/overview.png"><img src="assets/readme/overview.png" width="100%" alt="Offline, the generator scores each catalog item across shared histories. Online, subtracting the scaled reference moves B ahead of C for the second slot."></a>
+</p>
 
-## Start here
+On **Qwen2.5-3B / Beauty**, the generator retrieves 124 long-tail targets. Of these, 65 reach the top ten. PopContrast recovers 26 of the remaining 59 and loses 3 previous hits, bringing the total to **88**. Head hits fall by 29, so overall recall changes by **−0.12 percentage points**.
 
-**To run experiments:** follow [training and evaluation](#training-and-evaluation). The 33 recorded recipes are included in `configs/benchmark.json`; listing and inspecting them requires only Python.
+## Quick reproduction
+
+From the repository root, run this command with Python 3.10 or newer. It works offline with the standard library.
 
 ```bash
-python -m experiments.benchmark.run --list
-python -m experiments.benchmark.run --run beauty_s1_l3_fast/evaluation --stage train --print-command
+python -m reproduction.quick --check
 ```
 
-**To rebuild paper figures from existing results:** restore the separately retained analysis archive's `results/` and `assets/plot_data/` directories at the repository root, then use the CPU workflow below. These inputs are not included in a Git clone. Model weights and full datasets are not needed for this workflow.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-analysis.txt
-make summaries
-make figures
-make check
-```
-
-With the complete analysis inputs restored, the commands regenerate summaries under `results/benchmark/`, table snippets under `results/tables/`, and all ten paper figures under `results/figures/`. `make check` compares 1,155 metric values across 33 recorded settings, verifies validation-selected strengths and paired intervals, and checks source hashes. These local outputs are ignored by Git.
-
-## Method
-
-<p align="center"><img src="assets/diagrams/popcontrast_overview.png" width="98%" alt="PopContrast: offline item-reference estimation and online complete-candidate correction"/></p>
-
-For item `i`, average complete-SID scores over sampled training histories and standardize the reference across items:
+The replay selects the correction strength on validation data, computes both [results tables](#results) and checks them against this README. It also recounts which of the 974 retrieved tail targets crossed the cutoff under item-supported decoding (ISD).
 
 ```text
-Geometric reference:  m_G(i) = mean_h log p(i | h)
-Arithmetic reference: m_A(i) = log mean_h p(i | h)
-Standardization:      z(i)   = (m(i) - mean_items(m)) / std_items(m)
-Candidate correction: s(i,u) = log p(i | u) - beta * z(i)
+Tail recall improved in 9 of 10
+ISD tail hits: 71 gained, 15 lost, net +56
+Newly retrieved, ranks 11-15: 51/126 recovered
+Newly retrieved, ranks 16+: 14/105 recovered
 ```
 
-`PopContrast-G` is the geometric implementation used by default in the paper; `PopContrast-A` replaces the reference estimator. A null-context reference is also evaluated. Geometric correction is invariant to item-independent score shifts within each history and has lower measured sampling variation in the five tested history banks. Arithmetic and null-context references can achieve better operating points in some settings.
+The [included inputs](reproduction/data) contain aggregate hit counts and anonymous ranks. The command writes `fixed.csv`, `search.csv` and `rank_bands.csv` to `outputs/quick/`. To generate fresh model predictions, see [Full reproduction](#full-reproduction).
 
-The primary beam experiments choose `beta` on validation data to maximize tail Recall@10 while retaining at least 95% of raw overall Recall@10. Raw ranking is an available choice. This budget applies to validation, not a guaranteed test or user-group loss bound. Candidates, users, and tuning budgets are matched within each comparison. Correction cannot retrieve an item absent from the candidate set.
+## How it works
 
-## Results in the paper
+A generative recommender predicts a short sequence of tokens that identifies an item. Beam search produces candidates, and the model ranks them by the log probability of each complete sequence.
 
-Matched width-20 retrieval measures how many already-retrieved relevant tail targets enter the final top 10:
+**Why use an item-specific reference?** Items that appear equally often in training can receive very different scores. The vertical spread in each panel shows how much the model's typical score varies at a fixed frequency.
 
-| Model / dataset | Tail targets in candidates | Raw tail hits | Corrected tail hits |
-|---|---:|---:|---:|
-| Qwen2.5-3B / Beauty | 124 | 65 | **88** |
-| TIGER / MovieLens-1M | 196 | 103 | **143** |
+<p align="center">
+  <a href="assets/readme/frequency.png"><img src="assets/readme/frequency.png" width="76%" alt="Mean item log scores across 512 histories rise with training frequency but vary at equal counts on Beauty, Sports and Toys."></a>
+</p>
 
-On Qwen2.5-3B–Beauty, tail recall increases **35.4%** and coverage **27.9%**, with an overall-recall change of **−0.12 percentage points**. The corresponding per-user candidate audits are retained in the separate analysis archive under `results/benchmark/runs/`.
+1. **Estimate offline.** Score every item on the same sample of training histories. Average the log scores for each item, then standardize the averages across the catalog to obtain its reference.
+2. **Rerank online.** Subtract the scaled reference from each candidate's current score. In the overview, B passes C because C usually scores higher. An item missing from the candidate set cannot enter the list through this step.
+3. **Choose the strength.** On validation users, maximize long-tail Recall@10 while retaining at least 95% of the original overall Recall@10. This constraint applies to the validation cohort. Individual groups can lose more hits.
 
-Correction also improves retrieval after the statistics-based ISD adaptation expands search support:
+```python
+import numpy as np
 
-| Dataset | ISD tail hits | ISD + PopContrast tail hits | Tail-recall change (percentage points, 95% paired CI) |
-|---|---:|---:|---:|
-| Beauty | 205 | **231** | +0.65 [0.35, 0.97] |
-| Toys | 368 | **392** | +0.55 [0.28, 0.85] |
+# log_scores has shape [sampled histories, catalog items].
+mean = log_scores.mean(axis=0, dtype="float64")
+reference = (mean - mean.mean()) / max(mean.std(ddof=1), 1e-8)
+scores = candidate_log_scores - beta * reference[candidate_ids]
+top10 = candidate_ids[np.lexsort((candidate_ids, -scores))[:10]]
+```
 
-Each ISD comparison uses 7,000 confirmation users disjoint from the preliminary test cohort, a shared width-20 search setting, and strengths fixed from validation. The adaptation and complete comparison arms are documented in the [ISD instructions](experiments/benchmark/README.md#search-complementarity-with-isd); the local analysis archive stores compact records under `results/benchmark/isd_confirmation/`.
+This is **PopContrast-G**, the geometric reference. See [reference estimation and selection](experiments/benchmark/evaluate.py) and [candidate search](experiments/benchmark/search.py) for the implementation.
 
-<p align="center"><img src="assets/readme/model_seed_evidence.png" width="94%" alt="All four LLM configurations and three matched TIGER training seeds on Beauty and Clothing"/></p>
+## Results
 
-The main generative evaluation covers six TIGER datasets and four adapted LLM configurations. Beauty and Clothing each have three matched TIGER training seeds. The complete 33-setting inventory additionally includes conventional scorers and the one-epoch Books scale probe; it is not a full model-by-dataset grid. User-bootstrap intervals, variation across training seeds, and repeated reference sampling are reported separately.
+### What can reranking recover?
 
-Full-catalog sweeps characterize the tradeoff when every item can be ranked. They include descriptive operating points with simultaneous overall-recall, tail-recall, and coverage gains. The beam comparisons use separately recorded validation choices.
+We hold the width-20 beam candidates fixed for each of 5,000 test users per setting. The most frequent 20% of catalog items in training form the head. The remaining items form the tail. The target is the user's actual next item.
 
-<p align="center"><img src="assets/readme/pareto_single_column.png" width="68%" alt="Full-catalog accuracy–coverage paths on Beauty, Sports, and Toys"/></p>
+**Retrieved** counts tail targets in the candidate sets. **Tail R@10** divides top-ten tail hits by *all* tail targets, including those missed during search. Each arrow compares the original ranking with PopContrast-G. The last column gives the change in overall Recall@10 in percentage points (pp).
 
-The separate analysis archive retains geometric, arithmetic, null-context, frequency, MMR, and SASRec-fusion comparisons, including unchanged and weaker outcomes. See [figure and table generation](experiments/figures/README.md) for the mapping from result records to plots.
+| Model / dataset | β | Retrieved | Tail hits | Tail R@10 | Δ overall |
+|:--|--:|--:|--:|--:|--:|
+| TIGER / Beauty | 0.5 | 68 | 25 → **35** | 0.90% → 1.26% | -0.02 pp |
+| TIGER / Clothing | 0.75 | 55 | 16 → **19** | 0.52% → 0.62% | +0.20 pp |
+| TIGER / Sports | 1 | 34 | 10 → **17** | 0.35% → 0.60% | +0.02 pp |
+| TIGER / Toys | 1.5 | 146 | 76 → **101** | 2.42% → 3.22% | -0.20 pp |
+| TIGER / ML-1M | 1 | 196 | 103 → **143** | 5.28% → 7.33% | +0.22 pp |
+| TIGER / Games | 1 | 19 | 5 → **9** | 0.27% → 0.49% | -0.14 pp |
+| Qwen2.5-1.5B / Beauty | 0.5 | 127 | 69 → **81** | 2.48% → 2.91% | -0.02 pp |
+| Qwen2.5-3B / Beauty | 0.75 | 124 | 65 → **88** | 2.33% → 3.16% | -0.12 pp |
+| SmolLM2 / Clothing | 0.75 | 79 | 28 → **38** | 0.91% → 1.23% | +0.18 pp |
+| SmolLM2 / Games | 0.75 | 22 | 9 → 9 | 0.49% → 0.49% | -0.24 pp |
 
-## Repository map
+Tail recall improves in nine settings and ties in one. Overall recall rises in four settings and falls in six. The SmolLM2 runs use the 360M model. Games refers to Amazon Video Games 2023.
 
-| Path | Contents |
-|---|---|
-| `popcontrast/` | Dataset/SID utilities, complete-item scoring, trie decoding, and representation hooks |
-| `experiments/` | Full-catalog evaluation and diagnostic experiments |
-| `experiments/benchmark/` | Recorded training recipes, matched beam evaluation, reference comparisons, and ISD |
-| `experiments/figures/` | Shared plotting style and paper table/figure builders |
-| `configs/benchmark.json` | Training and evaluation recipes for the 33 primary settings |
-| `assets/` | PR illustration, source diagram, and two curated README previews |
-| `scripts/check_results.py` | Verification of stored primary metrics and provenance |
+<details>
+<summary><b>How much does the validation constraint matter?</b></summary>
 
-`results/`, `assets/plot_data/`, datasets, checkpoints, prediction caches, local manuscript sources, and development reports are excluded from Git. Analysis commands use these local inputs when available. `scripts/package_core_results.py` packages retained numerical results separately for offline analysis; it does not add them to Git.
+The cells below count test tail hits. The blue panels constrain overall recall during validation. The pink panels also constrain recall for head targets. On MovieLens-1M, imposing both 95% floors reduces PopContrast-G's tail hits from 143 to 127. On Qwen2.5-3B / Beauty, the count falls from 88 to 69.
 
-## Training and evaluation
+<p align="center">
+  <a href="assets/readme/budgets.png"><img src="assets/readme/budgets.png" width="76%" alt="Test tail hit counts at four validation recall floors for MovieLens-1M and Qwen2.5-3B on Beauty."></a>
+</p>
 
-Use Python 3.10 and install the model dependencies separately from the CPU analysis environment:
+G averages log probabilities. A takes the log of the average probability. Empty uses a history with no items.
+
+</details>
+
+### What changes when search finds more items?
+
+ISD uses item transitions and co-occurrences to guide beam search. We compare **rank fusion** with **PopContrast-G followed by the same fusion** on identical ISD candidates. These experiments use separate TIGER checkpoints, 7,000 test users per dataset and removal of previously seen input items without refill.
+
+| Model / dataset | β | Retrieved | Tail hits | Tail R@10 | Δ overall |
+|:--|--:|--:|--:|--:|--:|
+| Beauty | 2 | 307 | 205 → **231** | 5.10% → 5.74% | -0.07 pp |
+| Sports | 0.5 | 171 | 112 → **118** | 2.85% → 3.00% | +0.04 pp |
+| Toys | 1.5 | 496 | 368 → **392** | 8.50% → 9.06% | +0.19 pp |
+
+Of the **71** new tail hits, **51** were missing from the ordinary beam and ranked 11–15 under fusion alone. The combined ranking loses 15 previous tail hits and 45 head hits, for a net gain of 11 hits across the three test cohorts.
+
+<p align="center">
+  <a href="assets/readme/ranks.png"><img src="assets/readme/ranks.png" width="82%" alt="Initial ranks of 974 retrieved long-tail targets. Most gains occur just outside the top ten under fusion alone."></a>
+</p>
+
+Blue cells count targets. Pink circles mark gains also recovered by G alone. Diamonds mark gains unique to the combination among four rankings at the same weights. [Inspect the anonymous ranks](reproduction/data/ranks.csv) or [read the protocol](reproduction/README.md#evaluation-protocol).
+
+## Full reproduction
+
+The [experiment guide](reproduction/README.md) covers environment setup, datasets, backbones, stages and expected outputs. Preview either experiment plan with only Python. A dry run writes no files and downloads no weights.
 
 ```bash
-pip install -r requirements.txt
-git clone https://github.com/phonism/genrec.git
-pip install -e ./genrec --no-deps
+# Six TIGER settings, four adapted language model settings and three ISD studies
+python -m reproduction.full --suite paper --dry-run
+
+# All 33 benchmark settings plus the three ISD studies
+python -m reproduction.full --suite all --dry-run
 ```
 
-TIGER, SASRec, and HSTU use the external `genrec` implementations. The adapted-LLM path is implemented in `experiments/benchmark/lcrec.py`. Download the model files required by the chosen setting into the ignored `models/` directory:
+After [installing the training dependencies](reproduction/README.md#installation) on a CUDA machine, choose one run.
 
 ```bash
-hf download sentence-transformers/sentence-t5-xl --local-dir models/sentence-t5-xl
-hf download Qwen/Qwen2.5-3B-Instruct --local-dir models/Qwen2.5-3B-Instruct
-export PC_ENCODER="$PWD/models/sentence-t5-xl"
+# One dataset, including preparation, training and evaluation
+python -m reproduction.full --suite tiger --dataset beauty --device 0
+
+# All experiments behind the two README tables
+python -m reproduction.full --suite paper --download-models --device 0
 ```
 
-Other recorded backbones are `Qwen/Qwen2.5-1.5B` and `HuggingFaceTB/SmolLM2-360M`. `PC_ENCODER` overrides the original-category content encoder; without it, the code uses the public `sentence-transformers/sentence-t5-xl` model identifier.
+The runner reuses prepared inputs and writes new experiments under `outputs/full/`. The original diagnostic TIGER training seeds were unrecorded. Fresh training can change the numbers. The quick replay provides the recorded comparison.
 
-For the original Amazon-category recipe, run from `genrec/` after setting `PC_ENCODER` above:
+## Explore the project
 
-```bash
-cd genrec
-python genrec/trainers/rqvae_trainer.py config/tiger/amazon/rqvae.gin --split beauty \
-  --gin "MODEL_HUB_SENTENCE_T5_XL='$PC_ENCODER'" --gin "train.wandb_logging=False"
-python genrec/trainers/tiger_trainer.py config/tiger/amazon/tiger.gin --split beauty \
-  --gin "MODEL_HUB_SENTENCE_T5_XL='$PC_ENCODER'" --gin "train.wandb_logging=False"
-PYTHONPATH=..:. PC_SPLIT=beauty python -m experiments.eval_popcontrast
-cd ..
-```
+| Resource | What you'll find |
+|:--|:--|
+| [Reproduction guide](reproduction/README.md) | Inputs, output paths, run selection and troubleshooting |
+| [Benchmark recipes](configs/benchmark.json) | Per-run settings, training budgets and evaluation options |
+| [Benchmark reference](experiments/benchmark/README.md) | Baselines, wider beams, filtering, latency and statistical tests |
+| [Figure sources](assets/readme/README.md) | How to refresh the manuscript previews |
+| [Benchmark plots](experiments/figures/README.md) | Additional plots from the separate local analysis archive |
 
-After producing the original score caches, export those datasets and prepare the additional datasets:
-
-```bash
-PYTHONPATH=.:genrec python -m experiments.benchmark.export_data
-python -m experiments.benchmark.prepare_extended --datasets ml1m games2023 arts2023 books2023
-python -m experiments.benchmark.run --list
-```
-
-Select a recorded setting and an available GPU:
-
-```bash
-python -m experiments.benchmark.run --run beauty_s1_l3_fast/evaluation --stage train --device 0
-python -m experiments.benchmark.run --run beauty_s1_l3_fast/evaluation --stage evaluate --device 0
-python -m experiments.benchmark.run --run lcrec_qwen3b_beauty_s1_compact/evaluation_fp32 --stage train --device 0
-python -m experiments.benchmark.run --run lcrec_qwen3b_beauty_s1_compact/evaluation_fp32 --stage evaluate --device 0
-```
-
-`--print-command` displays the exact recipe without running it. `--model-root` and `--output-root` choose local model and output locations. The runner preserves recorded budgets, including the four-epoch Qwen1.5B run with its six-epoch learning-rate schedule. New outputs go to ignored runtime directories rather than overwriting the stored paper results.
-
-The [benchmark instructions](experiments/benchmark/README.md) cover matched baseline tuning, candidate recovery, full-cohort evaluation, longer IDs, width sweeps, estimator sampling, and latency. Cache-level audits require the prediction arrays named by their commands. After installing model dependencies and `genrec`, `make test` checks scoring equivalence, stable ties, batched search, adapters, and reference estimators.
-
-## Acknowledgments
-
-Backbone implementations build on [genrec](https://github.com/phonism/genrec) and [TIGER](https://arxiv.org/abs/2305.05065). The ISD adaptation follows [Understanding Semantic IDs](https://arxiv.org/abs/2607.24995); its documented width and statistical-provider settings distinguish it from the original implementation.
+The backbone implementations build on [genrec](https://github.com/phonism/genrec) and [TIGER](https://arxiv.org/abs/2305.05065). The statistical ISD experiments adapt [Understanding Semantic IDs](https://arxiv.org/abs/2607.24995) to a beam of 20.

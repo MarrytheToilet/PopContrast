@@ -1,13 +1,26 @@
-# README previews
+# Figure previews
 
-These are the two curated plots embedded in the repository README. They are
-copied from the corresponding current publication outputs after regeneration:
+These four PNGs are exported directly from the current manuscript PDFs. The
+overview shows the same four candidates before and after reranking. The other
+figures show training frequency against average model score, paired ISD ranks,
+and validation budgets. The two older benchmark previews remain available for
+the [benchmark plotting workflow](../../experiments/figures/README.md).
+
+| Preview | Manuscript input |
+|:--|:--|
+| [Method](overview.png) | Figure 2 · `popcontrast_overview.pdf` |
+| [Item scores](frequency.png) | Figure 1 · `marginal_single_column.pdf` |
+| [Recovered targets](ranks.png) | Figure 4 · `ranks.pdf` |
+| [Validation floors](budgets.png) | Figure 5 · `budgets.pdf` |
+
+GitHub renders these files directly. To refresh them after a figure change,
+install the analysis requirements and run the following from the repository
+root with the manuscript source bundle available locally.
 
 ```bash
-make figures
-cp results/figures/model_seed_evidence.png assets/readme/model_seed_evidence.png
-cp results/figures/pareto_single_column.png assets/readme/pareto_single_column.png
+python -m pip install -r requirements-analysis.txt
+python scripts/render_readme.py --figures paper/sigir2027/figures
 ```
 
-The full generated figure directory and its numerical inputs remain local and
-are ignored by Git.
+The original vector drawing in [assets/diagrams](../diagrams/) is the input
+to the typography pass for Figure 2. Use the typeset PDF for the README.

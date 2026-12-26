@@ -15,4 +15,9 @@ matplotlib
 tqdm
 einops
 safetensors
-# Optional: wandb (training logging; disabled by default in our commands)
+# The upstream RQ-VAE trainer imports both, even with logging disabled.
+torch-geometric>=2.6
+wandb>=0.19
+# The optional --download-models stage calls the hf CLI.
+huggingface-hub>=0.34
+sentencepiece
