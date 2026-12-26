@@ -286,7 +286,7 @@ def run(args):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--dataset', choices=['beauty', 'toys'], required=True)
+    p.add_argument('--dataset', choices=['beauty', 'sports', 'toys'], required=True)
     p.add_argument('--output', default='results/benchmark/isd_probe')
     p.add_argument('--device', default='cpu')
     p.add_argument('--n-valid', type=int, default=1000)
