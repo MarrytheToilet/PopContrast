@@ -44,7 +44,7 @@ def main():
         .split("\0")
     )
     paths = {Path(k) for k in public if k and (ROOT / k).is_file()}
-    allowed = {".md", ".png", ".pdf", ".py", ".txt", ".json", ".csv", ".tex"}
+    allowed = {".md", ".png", ".pdf", ".py", ".txt", ".json", ".csv", ".tex", ".jsonl"}
     for path in paths:
         if path.suffix not in allowed and path.name not in (
             "Makefile",
@@ -60,6 +60,21 @@ def main():
         "analysis/*.py",
         "analysis/*.json",
         "analysis/*.csv",
+        "analysis/locked/*.csv",
+        "analysis/locked/*.json",
+        "analysis/locked/*.py",
+        "analysis/qwen/*.csv",
+        "analysis/qwen/*.py",
+        "analysis/qwen/*.json",
+        "analysis/qwen/*.md",
+        "analysis/qwen/ieee/*.csv",
+        "analysis/qwen/ieee/*.json",
+        "analysis/prefix/*.csv",
+        "analysis/prefix/*.jsonl",
+        "analysis/prefix/*.md",
+        "analysis/prefix/code/*.py",
+        "figures/overview/*.tex",
+        "figures/overview/*.png",
         "tables/*.tex",
         "figures/*.pdf",
     ):
@@ -91,8 +106,19 @@ def main():
     files["genrec/REVISION"] = (GENREC + "\n").encode()
     # Keep only analysis targets. No manuscript source, reviews or draft text.
     makefile = (ROOT / PAPER / "Makefile").read_text()
+    guide = (ROOT / PAPER / "README.md").read_text()
+    replay = guide[guide.index("## Replaying the paired search comparisons"):
+                   guide.index("## Checking the reference and search comparisons")]
+    files[str(PAPER / "README.md")] = (
+        "# Numerical supplement\n\n"
+        "See [the prefix study](analysis/prefix/reproduce.md) for TIGER and [the Qwen replay](analysis/qwen/protocol.md) for Table 5. "
+        "Run the commands below from this directory. The optional target **make overview** "
+        "rebuilds Figure 2 with XeLaTeX, Comic Neue, TeX Gyre Pagella Math and Fandol Kai.\n\n"
+        + replay.replace("From the extracted manuscript directory, run", "Run")
+    ).encode()
     files[str(PAPER / "Makefile")] = (
-        ".PHONY: verify tables plots\n"
+        ".PHONY: verify intervals tables plots overview\n"
+        + "overview:\n\tpython3 -B analysis/overview_type.py\n"
         + "plots:\n"
         + makefile.split("\nplots:\n", 1)[1].split("# Needs", 1)[0]
         + "verify:\n"

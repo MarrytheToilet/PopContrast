@@ -1,0 +1,107 @@
+{
+  "beauty": {
+    "seed": null,
+    "checkpoint": "baae4508d72676cf9768b2205cc04444d0d8a9809df635095ed59a3f30469a29",
+    "bundle": "76a033643a1f8cef95f6b738d0a22e62da61416705a81d03193ac24b15abb7af",
+    "references": "8662d0fe8eeeacff913d81dd48f3e8dedaff1f2ce2aae69f5c8222b67adeda8c",
+    "indices": {
+      "valid": {
+        "n": 1000,
+        "sha256_little_endian_int64": "aece784a45e824192301f0a3dd03d0fefba78c118ff32d54b73873588fb4481e"
+      },
+      "test": {
+        "n": 7000,
+        "sha256_little_endian_int64": "8e9927f6e127318b1f592d6259bc96faee04ad12d30af405ac533731a9ff76d8"
+      },
+      "reference": {
+        "n": 512,
+        "sha256_little_endian_int64": "babc03619581a7ad186f683e1e668bd57aba46025687d4bcc37dc14ca32cdb13"
+      }
+    },
+    "validation_test_user_overlap": 314
+  },
+  "sports": {
+    "seed": null,
+    "checkpoint": "6bb5181d0facf9b7244c6c485987d98b532e788854488e699b4cf7a764c2e597",
+    "bundle": "424842ff719621c0d0d216f58bc2b7691f0a08227abf9b3c5e3929cbc714c183",
+    "references": "e3971ae51dc02b2d9f952a56e5efb77098744a147af83582383976e877af4050",
+    "indices": {
+      "valid": {
+        "n": 1000,
+        "sha256_little_endian_int64": "c0fd5a48d50511fabfa6737befd466e2e8c04a955bd4ffe55267debe109b6dd8"
+      },
+      "test": {
+        "n": 7000,
+        "sha256_little_endian_int64": "08b3d66c5f666b26bcf2269f8bb68b513ac3af1c8653a2ee225e11d6077370fd"
+      },
+      "reference": {
+        "n": 512,
+        "sha256_little_endian_int64": "2ec179598c30c3253331e63968eee717b2803ee1965ca37be8b23558350a5887"
+      }
+    },
+    "validation_test_user_overlap": 221
+  },
+  "toys": {
+    "seed": null,
+    "checkpoint": "14c13187ba379a4ed2ee77797878f7611ec297b443dcf517739bbc91cfbf470c",
+    "bundle": "1b718dedfd7470544ac5effc290611d8b5c5f92ff218fa642e2c7266ba424ea7",
+    "references": "60ffd75410ed53099680f7df887b3a391c6d44cb3b59b4120f49285cd915ae17",
+    "indices": {
+      "valid": {
+        "n": 1000,
+        "sha256_little_endian_int64": "7957a76566369f931a24dee5cbe893c4ded0d14d34adf378564fa8e151c83886"
+      },
+      "test": {
+        "n": 7000,
+        "sha256_little_endian_int64": "067b21dc82d002f456239958705e75c19b52c4732ff26e2f3120fcf9bcc9eb18"
+      },
+      "reference": {
+        "n": 512,
+        "sha256_little_endian_int64": "0675d818ec2b7dc1fe7fc2372a8f0d02109f60d780377afce014e7a2c02bf535"
+      }
+    },
+    "validation_test_user_overlap": 362
+  },
+  "beauty_11": {
+    "seed": 11,
+    "checkpoint": "5bdf93151efccbb45d217f00ce914deec96a0ed3af4676caebd13aa545780da2",
+    "bundle": "76a033643a1f8cef95f6b738d0a22e62da61416705a81d03193ac24b15abb7af",
+    "references": "d19760501868bb0d24f7ea3115f04114ecab753a372e2ea3136f37aaa48213fc",
+    "indices": {
+      "valid": {
+        "n": 1000,
+        "sha256_little_endian_int64": "aece784a45e824192301f0a3dd03d0fefba78c118ff32d54b73873588fb4481e"
+      },
+      "test": {
+        "n": 7000,
+        "sha256_little_endian_int64": "8e9927f6e127318b1f592d6259bc96faee04ad12d30af405ac533731a9ff76d8"
+      },
+      "reference": {
+        "n": 512,
+        "sha256_little_endian_int64": "babc03619581a7ad186f683e1e668bd57aba46025687d4bcc37dc14ca32cdb13"
+      }
+    },
+    "validation_test_user_overlap": 314
+  },
+  "beauty_12": {
+    "seed": 12,
+    "checkpoint": "b37c5af37aa1e50d0a11fa0223dd9d6152b6399ee7f23c04e0982bddc6e96800",
+    "bundle": "76a033643a1f8cef95f6b738d0a22e62da61416705a81d03193ac24b15abb7af",
+    "references": "368eb9c7897ec90c9952954cd0c6f3e987c227707afb7b799d3f8095db02433b",
+    "indices": {
+      "valid": {
+        "n": 1000,
+        "sha256_little_endian_int64": "aece784a45e824192301f0a3dd03d0fefba78c118ff32d54b73873588fb4481e"
+      },
+      "test": {
+        "n": 7000,
+        "sha256_little_endian_int64": "8e9927f6e127318b1f592d6259bc96faee04ad12d30af405ac533731a9ff76d8"
+      },
+      "reference": {
+        "n": 512,
+        "sha256_little_endian_int64": "babc03619581a7ad186f683e1e668bd57aba46025687d4bcc37dc14ca32cdb13"
+      }
+    },
+    "validation_test_user_overlap": 314
+  }
+}

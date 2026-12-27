@@ -1,7 +1,7 @@
 # Figure previews
 
 These four PNGs are exported directly from the current manuscript PDFs. The
-overview shows the same four candidates before and after reranking. The other
+overview traces a prefix and its two possible completions through search and ranking. The other
 figures show training frequency against average model score, paired ISD ranks,
 and validation budgets. The two older benchmark previews remain available for
 the [benchmark plotting workflow](../../experiments/figures/README.md).
@@ -22,5 +22,4 @@ python -m pip install -r requirements-analysis.txt
 python scripts/render_readme.py --figures paper/sigir2027/figures
 ```
 
-The original vector drawing in [assets/diagrams](../diagrams/) is the input
-to the typography pass for Figure 2. Use the typeset PDF for the README.
+The [English and Chinese diagrams](../diagrams/) show the same worked example. The English preview matches the paper. The editable TikZ diagram and its numerical checker are included in the manuscript source archive.

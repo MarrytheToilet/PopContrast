@@ -1,4 +1,4 @@
-.PHONY: summaries figures check analysis-inputs test quick plan
+.PHONY: summaries figures check analysis-inputs test quick search plan
 
 analysis-inputs:
 	python scripts/check_results.py --check-inputs
@@ -20,8 +20,11 @@ test:
 	python -m unittest reproduction.test_reproduction
 
 # Fresh-checkout entry points. Neither requires external model or data files.
-quick:
+quick: search
 	python -m reproduction.quick --check
+
+search:
+	python -B -m reproduction.search
 
 plan:
 	python -m reproduction.full --suite all --dry-run

@@ -6,10 +6,15 @@ All commands start in the repository root. Use Python 3.10+ with assertions enab
 
 | Goal | Entry point | Required inputs |
 |:--|:--|:--|
-| Reproduce and check both README tables | `python -m reproduction.quick --check` | Included CSVs and Python |
+| Rebuild the [search tables](search/README.md) and check retention by popularity | `python -m reproduction.search` | Included counts and Python |
+| Reproduce the fixed-candidate and fusion tables | `python -m reproduction.quick --check` | Included CSVs and Python |
 | See the training plan | `python -m reproduction.full --suite all --dry-run` | Python and [the recipes](../configs/benchmark.json) |
 | Train and evaluate the main experiments | `python -m reproduction.full --suite paper --download-models` | CUDA, genrec, access to datasets and model weights |
 | Include additional seeds, encodings and backbones | `python -m reproduction.full --suite all --download-models` | Same setup plus the Arts and Books datasets |
+
+## Search replay
+
+Run python -m reproduction.search to check both panels of Table 4 and the Qwen transfer in Table 5. The [search guide](search/README.md) links the grouped observations and the TeX fragments. Read the [TIGER](search/analysis/prefix/reproduce.md) and [Qwen](search/analysis/qwen/protocol.md) protocols before running GPU scoring. This step uses archived inputs separate from the training suites.
 
 ## Quick replay
 
@@ -87,7 +92,7 @@ Choose a suite with `--suite`. The default is `paper`. Jobs run sequentially on 
 | `tiger` | Six primary seed-1 TIGER settings. Beauty and Clothing use the length-grouped recipes. |
 | `lm` | Two Qwen2.5 models on Beauty and SmolLM2-360M on Clothing and Games. |
 | `isd` | Beauty, Sports and Toys with the diagnostic TIGER checkpoints. |
-| `paper` | All three suites above, covering the two README tables. |
+| `paper` | All three suites above, covering the fixed-candidate and ISD tables. |
 | `all` | All 33 [recorded benchmark settings](../experiments/benchmark/settings.py), including the ten primary settings, plus all three ISD studies. |
 
 To reproduce the full benchmark in stages, use the same output root throughout. The one-command equivalent is `python -m reproduction.full --suite all --device 0 --download-models`.

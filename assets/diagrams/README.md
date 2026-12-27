@@ -1,22 +1,9 @@
-# PopContrast overview
+# PopContrast · Figure 2
 
-`popcontrast_overview.pdf` is the author's revised vector artwork for manuscript
-Figure 2, supplied on 2026-10-01. `popcontrast_overview.png` is its supplied
-preview. The PDF is the fixed LaTeX build input.
+[English PDF](popcontrast_overview.pdf) · [English preview](popcontrast_overview.png) · [中文 PDF](popcontrast_overview_zh.pdf) · [中文预览](popcontrast_overview_zh.png)
 
-The shared publication builder copies both files byte for byte. LaTeX scales
-the PDF to the full two-column width, preserving its vector lettering and
-formulas. The source manifest records both checksums, native and print
-dimensions, preview resolution, and effective vector font sizes.
+The upper panel estimates item references and prefix offsets from the same training histories. The lower panel traces the two decisions for a new shopper. Ordinary search would keep p and q, losing the shared path to the headphones and book. Forecasting keeps p and v. Once their identifiers are complete, calibration gives the headphones the second slot.
 
-The upper route estimates the default geometric reference from complete-SID
-log-scores over shared sampled training histories, then standardizes across
-catalog items. The lower route uses the same trained recommender and corrects
-completed candidates. The illustration moves B from rank 3 to rank 2 across a
-K=2 cutoff while retaining the candidate set. Icons, heatmap intensities and
-ranking changes are schematic. Validation selection happens before deployment;
-the 95% retention constraint is measured on validation, not a test guarantee.
+The worked example uses beam width two and a geometric reference with strength 0.5. Scores are illustrative and rounded. In the experiments, the correction strength comes from validation users.
 
-English and Chinese captions and accessibility descriptions live with their
-respective manuscript sources. Superseded imagegen drafts have been removed;
-this directory holds only the production artwork and this description.
+The manuscript source archive includes the editable bilingual TikZ code in figures/overview/overview.tex, a transparent sheet of flat icons in figures/overview/icons.png, and the numerical check in analysis/overview_type.py. From the manuscript directory, run **make overview** to regenerate both PDFs and **make verify** to check the arithmetic and panel spacing. The figure uses Comic Neue for English labels, Fandol Kai for Chinese and TeX Gyre Pagella Math for formulas. The publication builder reads the English PDF and PNG from this folder.

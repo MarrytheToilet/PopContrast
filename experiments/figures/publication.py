@@ -443,7 +443,7 @@ def matched_tradeoffs():
                  for ext in ['pdf','png']}}
 
 def popcontrast_overview():
-    """Copy the author's vector PDF and preview without altering the artwork."""
+    """Publish the typeset Figure 2 and its matching preview."""
     import fitz
     name='popcontrast_overview'
     source='assets/diagrams/popcontrast_overview.pdf'
@@ -469,13 +469,16 @@ def popcontrast_overview():
     VALUES[name]={'type':'schematic','source':source,'preview':preview,
                   'reference':'geometric','history_average':'mean log-score',
                   'standardization_axis':'catalog items',
-                  'candidate_set_preserved':True,
-                  'illustrative_rankings':{'before':['A','C','B','D'],
-                                           'after':['A','B','C','D'],'K':2},
-                  'validation_rule':'budget_5pct',
+                  'candidate_set_preserved':False,
+                  'prefix_offset':'mean of per-history best calibrated gaps',
+                  'illustrative_prefixes':{'raw':['p','q','v'], 'forecast':['p','v','q'],
+                                           'retained':['p','v'], 'width':2},
+                  'illustrative_rankings':{'before':['A','C','B'],
+                                           'after':['A','B','C'],'K':2},
+                  'illustrative_beta':0.5,
                   'illustrated_backbone':'generic SID recommender'}
     OUTPUTS[name]={'inches':native_inches,'print_inches':[width,height],
-                   'renderer':'author-supplied vector PDF',
+                   'renderer':'TikZ and XeLaTeX with flat illustrations',
                    'raster_pixels':[pixmap.width,pixmap.height],
                    'effective_dpi':pixmap.width/width,
                    'minimum_vector_font_pt':min(fonts),'titles':[],
@@ -487,7 +490,7 @@ def main():
     marginal();popcontrast_overview();pareto();exposure();quintile();rankshift()
     model_seed_evidence();lorenz();diversification();matched_tradeoffs()
     manifest={'sources':SOURCES,'figures':VALUES,'outputs':OUTPUTS,'policy':'Frozen existing measurements; no test-based selection or smoothing.',
-              'style':{'pink':PINK,'blue':BLUE,'font':'DejaVu Sans','framework_font':'author-supplied vector lettering',
+              'style':{'pink':PINK,'blue':BLUE,'font':'DejaVu Sans','framework_font':'Comic Neue and TeX Gyre Pagella Math',
                        'reference':'Original Figure 1 palette; enlarged typography at actual print width',
                        'label_pt':REFERENCE_LABEL,'tick_pt':REFERENCE_TICK,'titles':'no overall titles; short identity labels retained'},
               'layout':{'three_panel_figures':'single-column, three horizontal panels',

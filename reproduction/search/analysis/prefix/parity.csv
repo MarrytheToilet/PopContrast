@@ -1,0 +1,6 @@
+name,raw_list_discrepancies,wide_tail,wide_head,wide_agreement,wide_exact,forecast_better_lists,forecast_worse_lists,G_terminal_gain,G_terminal_loss,G_direct_gain,G_direct_loss,G_best_raw_gain,G_best_raw_loss,finite_examples,local_digest
+beauty,0,50,295,67013,5248,3811,275,5,2,1,3,4,2,138,294e5016fd297d25ea9065dc687907eb91559a070b8b2c6cf96c21b5ff1d835c
+sports,0,13,218,69918,6930,928,417,1,0,1,0,0,0,138,1d86e26ebad22c06504054cfee695cdfb50e1dbc960307719406e0bd07ffd5e8
+toys,0,168,253,69282,6387,2491,465,6,5,6,4,11,5,138,d0d36da6537d7ecad9a7cabb46feb87449e20de914474eac9b17cec9163a53d2
+beauty_11,0,20,237,66019,4488,4107,387,1,2,1,5,1,4,42,806fed95452779f12083114702c570ca0318bba65adc34961eaec3a066299e14
+beauty_12,0,23,252,68836,6078,2749,369,0,1,1,1,3,0,42,bf7a68811e26a4b931549e16c98cf07ab3f7382238c96daacf23e319e23ec948

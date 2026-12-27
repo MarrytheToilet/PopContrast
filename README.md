@@ -1,7 +1,7 @@
 <h1 align="center">PopContrast</h1>
 
 <p align="center">
-  <strong>Retrieved but Overlooked: Recovering Long-Tail Items in Generative Recommendation</strong>
+  <strong>A Miss Is as Good as a Mile: Aligning Beam Search with Long-Tail Ranking in Generative Recommendation</strong>
 </p>
 
 <p align="center">
@@ -9,6 +9,7 @@
   <a href="#how-it-works">Method</a> &nbsp;·&nbsp;
   <a href="#results">Results</a> &nbsp;·&nbsp;
   <a href="#full-reproduction"><b>Full reproduction</b></a> &nbsp;·&nbsp;
+  <a href="reproduction/search/README.md">Tables 4–5</a> &nbsp;·&nbsp;
   <a href="reproduction/README.md">Experiment guide</a> &nbsp;·&nbsp;
   <a href="https://anonymous.4open.science/r/PopContrast/">Anonymous code</a>
 </p>
@@ -20,23 +21,55 @@
   <a href="#what-changes-when-search-finds-more-items"><img alt="974 retrieved tail targets" src="https://img.shields.io/badge/ISD-974_targets-785D9C?style=flat-square"></a>
 </p>
 
-A generative recommender can retrieve a user's next purchase, rank it **12th** and show only the **top ten**. Popularity Contrast (PopContrast) compares each candidate's current score with the score the same model typically gives it across user histories. It reorders the existing candidates with one stored value per item and no retraining.
+A store can rerank candidates to promote long-tail products. What if beam search has already discarded the path to the product a shopper wants? **PopContrast** uses the same training histories to calibrate completed items and estimate the best score reachable from each unfinished path.
 
 <p align="center">
-  <a href="assets/readme/overview.png"><img src="assets/readme/overview.png" width="100%" alt="Offline, the generator scores each catalog item across shared histories. Online, subtracting the scaled reference moves B ahead of C for the second slot."></a>
+  <a href="assets/diagrams/popcontrast_overview.pdf"><img src="assets/readme/overview.png" width="100%" alt="A width-two beam would drop prefix v. Forecasting saves it. Once both items are complete, calibration puts headphones B ahead of book C."></a>
 </p>
 
-On **Qwen2.5-3B / Beauty**, the generator retrieves 124 long-tail targets. Of these, 65 reach the top ten. PopContrast recovers 26 of the remaining 59 and loses 3 previous hits, bringing the total to **88**. Head hits fall by 29, so overall recall changes by **−0.12 percentage points**.
+[Vector figure](assets/diagrams/popcontrast_overview.pdf) · [中文主图](assets/diagrams/popcontrast_overview_zh.pdf)
+
+**The final ranking changes which paths matter.** In 21,000 TIGER requests, 98.1% of missing top-ten entries disappear at step one under the generator's ranking. With geometric calibration, 56.2% of losses occur later. At width 20, using the final ranking to guide search raises top-ten overlap from **90.92% to 96.23%**. Long-tail hits rise from **215 to 231** and head hits fall from 795 to 767.
+
+### How closely does the beam reproduce the final ranking?
+
+For each request we score the full catalog. Overlap measures how many of those top ten items also appear in the beam's final ten. The three columns progressively move calibration into search. All use the same beam width and geometric reference within a row.
+
+| Generator and requests | Rerank after search | Calibrate the last cut | Also forecast prefixes |
+|:--|--:|--:|--:|
+| TIGER · Beauty, Sports, Toys · 21,000 | 90.92% | 92.39% | **96.23%** |
+| Qwen2.5-1.5B · Beauty · 512 | 92.46% | 93.20% | **97.05%** |
+
+Across five TIGER checkpoints and three references, the full method improves both overlap and long-tail hits over post-search reranking in all 15 comparisons. The two extra Beauty runs reuse the same test users. Compared with calibrating the last cut alone, forecasting improves overlap in all 15, while long-tail hits rise in five, tie in three and fall in seven. On Qwen, forecasting improves overlap under all three references. With the geometric reference the same five long-tail targets remain hits.
+
+### Which items return to the top ten?
+
+The exhaustive lists for the 21,000 TIGER requests contain **54,782 long-tail entries** and **155,218 head entries** under geometric calibration. Retention counts the entries the beam also displays. A hit counts the shopper's actual next item. We hold the validation weights and beam width (20) fixed.
+
+| Search policy | Tail retained | Head retained | All retained | Exact sets | Tail hits | Head hits |
+|:--|--:|--:|--:|--:|--:|--:|
+| Rerank after search | 88.10% | 91.92% | 90.92% | 11,783 | 215 | 795 |
+| Calibrate the last cut | 92.07% | 92.50% | 92.39% | 12,895 | 226 | 777 |
+| Normalize prefixes directly | **95.33%** | 93.62% | 94.06% | 14,629 | 230 | 769 |
+| **Forecast the best completion** | 94.49% | **96.85%** | **96.23%** | **16,510** | **231** | 767 |
+
+Calibrating the last cut recovers 2,178 tail and 900 head entries on net. Forecasting earlier recovers another 1,322 tail and 6,761 head entries. Direct normalization retains the most tail entries. Forecasting matches the complete set of ten items for 1,881 more requests than direct normalization, with one extra tail hit.
 
 ## Quick reproduction
 
-From the repository root, run this command with Python 3.10 or newer. It works offline with the standard library.
+Use Python 3.10 or newer at the repository root. Both commands run offline with the standard library.
 
-```bash
+~~~bash
+# Tables 4 and 5, including the popularity breakdown above
+python -m reproduction.search
+
+# Fixed candidates and rank fusion
 python -m reproduction.quick --check
-```
+~~~
 
-The replay selects the correction strength on validation data, computes both [results tables](#results) and checks them against this README. It also recounts which of the 974 retrieved tail targets crossed the cutoff under item-supported decoding (ISD).
+The [search replay](reproduction/search/README.md) checks 95 TIGER policy summaries, 45 search allocations, 270 paired comparisons and both Qwen passes (512 requests and a 32-request precision check). It regenerates and verifies the contents of both panels of Table 4 and Table 5 in memory. [Inspect the histograms](reproduction/search/analysis/prefix/retention.csv) or [read the GPU protocol](reproduction/search/analysis/qwen/protocol.md).
+
+The second command selects the geometric correction strength on validation data and verifies the two [fixed-candidate and rank fusion tables](#results) below. It also recounts which of the 974 retrieved tail targets crossed the cutoff under item-supported decoding (ISD).
 
 ```text
 Tail recall improved in 9 of 10
@@ -57,9 +90,11 @@ A generative recommender predicts a short sequence of tokens that identifies an 
   <a href="assets/readme/frequency.png"><img src="assets/readme/frequency.png" width="76%" alt="Mean item log scores across 512 histories rise with training frequency but vary at equal counts on Beauty, Sports and Toys."></a>
 </p>
 
-1. **Estimate offline.** Score every item on the same sample of training histories. Average the log scores for each item, then standardize the averages across the catalog to obtain its reference.
-2. **Rerank online.** Subtract the scaled reference from each candidate's current score. In the overview, B passes C because C usually scores higher. An item missing from the candidate set cannot enter the list through this step.
-3. **Choose the strength.** On validation users, maximize long-tail Recall@10 while retaining at least 95% of the original overall Recall@10. This constraint applies to the validation cohort. Individual groups can lose more hits.
+1. **Calibrate completed items.** Average each item's log scores on shared training histories and standardize across the catalog. Subtract the scaled reference from the raw score. Choose the scale on validation users to maximize tail Recall@10 while retaining at least 95% of overall Recall@10.
+2. **Forecast the best completion.** For each prefix, take the best calibrated descendant score on each training history and subtract the prefix score. Average these differences. In the figure, B wins once and C twice. The mean gap is −0.7.
+3. **Prune and rank.** Add this offset only when comparing unfinished paths. Prefix v moves from third to second. Carry the raw log score into the next step. At the last cut, use the calibrated item score. The headphones (B) now beat the book (C) by 0.10.
+
+For a fixed candidate pool, only the item correction is needed.
 
 ```python
 import numpy as np
@@ -71,7 +106,7 @@ scores = candidate_log_scores - beta * reference[candidate_ids]
 top10 = candidate_ids[np.lexsort((candidate_ids, -scores))[:10]]
 ```
 
-This is **PopContrast-G**, the geometric reference. See [reference estimation and selection](experiments/benchmark/evaluate.py) and [candidate search](experiments/benchmark/search.py) for the implementation.
+This is **PopContrast-G**, the geometric reference. See [reference estimation and selection](experiments/benchmark/evaluate.py), [prefix forecasts](reproduction/search/analysis/prefix/code/prefix_select.py) and the [finite decoder](reproduction/search/analysis/prefix/code/finite.py).
 
 ## Results
 
@@ -129,7 +164,7 @@ Blue cells count targets. Pink circles mark gains also recovered by G alone. Dia
 
 ## Full reproduction
 
-The [experiment guide](reproduction/README.md) covers environment setup, datasets, backbones, stages and expected outputs. Preview either experiment plan with only Python. A dry run writes no files and downloads no weights.
+The [TIGER](reproduction/search/analysis/prefix/reproduce.md) and [Qwen](reproduction/search/analysis/qwen/protocol.md) search protocols require the matching checkpoints and archived inputs. The training suites below cover fixed candidates and rank fusion. The [experiment guide](reproduction/README.md) covers environment setup, datasets, backbones, stages and expected outputs. Preview either experiment plan with only Python. A dry run writes no files and downloads no weights.
 
 ```bash
 # Six TIGER settings, four adapted language model settings and three ISD studies
@@ -145,7 +180,7 @@ After [installing the training dependencies](reproduction/README.md#installation
 # One dataset, including preparation, training and evaluation
 python -m reproduction.full --suite tiger --dataset beauty --device 0
 
-# All experiments behind the two README tables
+# Fixed-candidate and ISD experiments
 python -m reproduction.full --suite paper --download-models --device 0
 ```
 

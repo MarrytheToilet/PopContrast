@@ -1,0 +1,18 @@
+{
+  "precision": "float32",
+  "users": 32,
+  "adapter_sha256": "75ba5190017f2cdfff12108c16b8b77b8500f3f55035262d7b6c4bea17f60bfc",
+  "data_sha256": "76a033643a1f8cef95f6b738d0a22e62da61416705a81d03193ac24b15abb7af",
+  "chunk": 8192,
+  "torch": "2.12.1+cu130",
+  "gpu": "NVIDIA A800-SXM4-80GB",
+  "stored_score_max_error": 8.463859558105469e-05,
+  "stored_score_mean_error": 9.311573821535297e-06,
+  "test_index_sha256": "aeae5159a2933f4d1f907a3269cf9f32b4390c061b068e7a97368a3cd674d33b",
+  "histories": 32,
+  "catalog_size": 12101,
+  "Raw_archived_overlap": 320,
+  "G_archived_overlap": 320,
+  "A_archived_overlap": 320,
+  "Empty_archived_overlap": 320
+}
